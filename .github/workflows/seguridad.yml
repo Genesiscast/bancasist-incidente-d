@@ -1,0 +1,12 @@
+name: seguridad
+on:
+  pull_request:
+    branches: [dev, main]
+jobs:
+  sast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: php -l seguro/consulta.php
+      - run: pip install semgrep
+      - run: semgrep scan --config reglas.yml --error seguro/

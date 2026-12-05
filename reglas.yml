@@ -1,0 +1,23 @@
+rules:
+- id: php-sqli-concatenacion
+  languages: [php]
+  severity: ERROR
+  message: Posible inyeccion SQL (entrada del usuario llega a la consulta)
+  mode: taint
+  pattern-sources:
+  - pattern-either: [{pattern: $_GET}, {pattern: $_POST}]
+  pattern-sinks:
+  - patterns:
+    - pattern-either: [{pattern: $DB->query($Q)}, {pattern: $DB->exec($Q)}, {pattern: $DB->prepare($Q)}]
+    - focus-metavariable: $Q
+- id: php-xss-echo
+  languages: [php]
+  severity: ERROR
+  message: Posible XSS (entrada sin escapar en la salida)
+  mode: taint
+  pattern-sources:
+  - pattern-either: [{pattern: $_GET}, {pattern: $_POST}]
+  pattern-sanitizers:
+  - pattern-either: [{pattern: e(...)}, {pattern: htmlspecialchars(...)}]
+  pattern-sinks:
+  - pattern: echo $X;
